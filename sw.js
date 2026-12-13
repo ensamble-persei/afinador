@@ -1,5 +1,5 @@
 /* Guarda la página en el aparato para usarla sin conexión. */
-const CACHE = 'afinador-94ef6f52ea';
+const CACHE = 'afinador-401a1c0284';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 /* Borra versiones viejas propias y, de otras memorias del mismo sitio, lo que haya quedado guardado bajo esta carpeta. */

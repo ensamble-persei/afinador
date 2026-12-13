@@ -9,7 +9,7 @@ Afinador del **Ensamble Persei** para instrumentos de tecla y de cuerda. De uso 
 - Diapasón de La 392 a La 466 Hz y 17 temperamentos históricos, más los propios (por desvíos del temperamento igual o desde un `.scl`).
 - **Aguja** con el micrófono, con escala de ±50 o de ±10 cents para el ajuste fino.
 - **Generador de tonos**: onda cuadrada, senoidal, triangular o de sierra, en seis octavas, con teclas partidas en los temperamentos con lobo y atajos para las cuerdas del laúd de ocho órdenes y de las guitarras renacentista y barroca.
-- **Armónicos por separado**: fundamental, octava, quinta, tercera y séptima (y sus octavas), cada uno al nivel que tiene dentro de la onda cuadrada, varios a la vez o uno solo, para oír los batimentos con claridad.
+- **Armónicos por separado**: fundamental, octava, quinta, tercera y séptima (y sus octavas), varios a la vez o uno solo, para oír los batimentos con claridad. Cada uno tiene su barra de volumen; de entrada traen el nivel que tienen dentro de la onda cuadrada.
 - **Batimentos**: cuánto debe batir cada intervalo sobre la nota elegida, y entre qué armónicos se oye.
 
 Hermano del [Templador](https://ensamble-persei.github.io/templador/), para voces e instrumentos melódicos. Instalados los dos, comparten los temperamentos propios.

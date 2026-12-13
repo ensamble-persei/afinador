@@ -39,7 +39,7 @@ body{padding:0 0 48px}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
-.wrap{max-width:600px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
 [hidden]{display:none!important}
 
 /* portada */
@@ -106,7 +106,7 @@ table.ct th{color:var(--muted);font-weight:500}
 .kb .whites{display:flex;height:100%;gap:2px}
 .kb .w{flex:1 1 0;background:linear-gradient(180deg,#d9cba9,#f1e6cc 12%,#efe3c6);border:0;border-radius:0 0 6px 6px;color:#3a2f1f;display:flex;align-items:flex-end;justify-content:center;padding:0 0 9px;font-size:.86rem;font-weight:600;min-width:0}
 .kb .w.on{background:linear-gradient(180deg,#b9853d,var(--gold2));color:#1a130a;box-shadow:inset 0 0 0 2px #fff3}
-.kb .bk{position:absolute;top:0;height:62%;width:11.4%;display:flex;flex-direction:column;gap:2px;transform:translateX(-50%)}
+.kb .bk{position:absolute;top:0;height:62%;width:11.4%;min-width:0;display:flex;flex-direction:column;gap:2px;transform:translateX(-50%)}
 .kb .b{flex:1 1 0;background:linear-gradient(180deg,#0e0c0a,#2b2620);border:1px solid #000;border-top:0;color:#d8cbb0;font-size:.66rem;font-weight:600;line-height:1.05;padding:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;min-height:0;white-space:pre-line;text-align:center}
 .kb .b.back{background:linear-gradient(180deg,#3a2d22,#54412f);border-radius:0;align-items:center;padding-bottom:0;color:#f1e6cc}
 .kb .b.front,.kb .b.single{border-radius:0 0 5px 5px}
@@ -153,12 +153,24 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
 #instalacion summary{color:var(--ink);font-size:1rem}
 #kbRecState{font-variant-numeric:tabular-nums}
 #kbRecBtn.on+#kbRecState{color:var(--bad)}
+.kbnav{display:flex;align-items:center;gap:8px}
+.kbnav input{flex:1 1 auto;min-width:0}
+.kbnav .btn{flex:none}
+.kb .w.do{font-weight:700;color:#1f170c}
+#segKeys button{padding:9px 10px}
 
 .wavegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .wavegrid .wide{grid-column:1/-1}
 .wavegrid .btn{white-space:normal;display:flex;align-items:center;justify-content:center;gap:9px}
 .wavegrid svg{width:30px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-.wavegrid .part{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;padding:8px 12px}
+.partlist{display:flex;flex-direction:column;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,11fr);gap:10px;align-items:center}
+.prow .part{display:flex;white-space:normal;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;padding:8px 12px;width:100%}
+.plev{display:flex;flex-direction:column;gap:0;min-width:0}
+.plev .pval{font-size:.8rem;color:var(--gold2);text-align:right;font-variant-numeric:tabular-nums;line-height:1.1}
+.plev .pval.def{color:var(--muted)}
+.plev input{min-height:30px}
+#partsMany[hidden]{display:none}
 .part small{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .part.on small{color:#4a3413}
 #partsBox{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:8px;padding:11px;background:var(--bg)}
@@ -287,10 +299,13 @@ span.lab{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spac
         </div>
       </div>
       <p class="note" id="partsNote"></p>
-      <div class="wavegrid" id="parts" role="group" aria-label="Armónicos que suenan"></div>
-      <div class="chips" id="partsMany">
-        <button class="chip" id="parts5">Los cinco</button>
-        <button class="chip" id="partsAll">Todos</button>
+      <div class="partlist" id="parts" role="group" aria-label="Armónicos que suenan y su volumen"></div>
+      <div class="chips">
+        <span id="partsMany" class="chips">
+          <button class="chip" id="parts5">Los cinco</button>
+          <button class="chip" id="partsAll">Todos</button>
+        </span>
+        <button class="chip" id="levReset">Volúmenes de onda cuadrada</button>
       </div>
     </div>
     <div class="row">
@@ -541,8 +556,12 @@ const S = Object.assign({ a4: tpl.a4 || 440, temp: tpl.temp || 'igual', wave: 'c
 S.a4 = Math.min(466, Math.max(392, Math.round(S.a4) || 440));
 if (!S.base || SP[S.base.sp] == null || !(S.base.oct >= 1 && S.base.oct <= 7)) S.base = { sp: SP_A, oct: 4 };
 if (!S.parts || typeof S.parts !== 'object') S.parts = { 1: true };
+if (!S.lev || typeof S.lev !== 'object') S.lev = {};                    /* volumen de cada armónico, en dB; sin dato = 1/n */
 if (S.v !== 2) { S.v = 2; S.solo = true; S.parts = { 1: true }; }     /* ajustes guardados por versiones anteriores */
 S.multi = false;                                                      /* siempre se abre tocando una sola nota */
+if (!S.solo) {                                                        /* y con un solo armónico: el más grave de los que estaban puestos */
+  const on = [1, 2, 3, 4, 5, 6, 7].filter(k => S.parts[k]); S.solo = true; S.parts = {}; S.parts[on[0] || 1] = true; S.lastPart = on[0] || 1;
+}
 let customs = store.get('customs', []).filter(c => c && Array.isArray(c.cents) && c.cents.length === 17);
 const save = () => conf.set('settings', S);
 const allTemps = () => BUILTIN.concat(customs);
@@ -595,8 +614,12 @@ function ensureCtx() {
   return ctx;
 }
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }, { passive: true }));
-/* cada armónico suena a su nivel natural, 1/n: el mismo que tiene dentro de la onda cuadrada */
-const partLevel = (k, f) => (S.parts[k] && k * f < 17000 ? WAVES.armonicos[1] / k : 0);
+/* cada armónico trae su nivel natural, 1/n, el que tiene dentro de la onda cuadrada; su barra lo cambia.
+   0 dB = la fundamental de la onda cuadrada */
+const LEV_MIN = -30, LEV_MAX = 6;
+const levDef = k => 20 * Math.log10(1 / k);
+const levDb = k => { const v = S.lev[k]; return typeof v === 'number' && isFinite(v) ? Math.min(LEV_MAX, Math.max(LEV_MIN, v)) : levDef(k); };
+const partLevel = (k, f) => (S.parts[k] && k * f < 17000 ? WAVES.armonicos[1] * Math.pow(10, levDb(k) / 20) : 0);
 function startVoice(midi, sp) {
   ensureCtx();
   const t = ctx.currentTime, f = midiFreq(midi, sp);
@@ -895,36 +918,54 @@ PARTS.forEach(k => {
   const b = document.createElement('button'); b.className = 'btn part'; b.dataset.k = k;
   const n = document.createElement('span'); n.textContent = PART_NAME[k]; const s = document.createElement('small');
   b.appendChild(n); b.appendChild(s);
+  const row = document.createElement('div'); row.className = 'prow';
+  const box = document.createElement('label'); box.className = 'plev';
+  const out = document.createElement('span'); out.className = 'pval'; out.id = 'levv' + k;
+  const r = document.createElement('input'); r.type = 'range'; r.id = 'lev' + k; r.min = LEV_MIN; r.max = LEV_MAX; r.step = 0.5;
+  r.setAttribute('aria-label', 'Volumen de ' + PART_NAME[k].toLowerCase() + ', en decibelios');
+  r.oninput = () => { S.lev[k] = +r.value; save(); paintLev(k); applyLevels(); };
+  box.appendChild(out); box.appendChild(r);
   b.onclick = () => {
     if (S.solo) PARTS.forEach(j => { S.parts[j] = j === k; });
     else if (S.parts[k] && PARTS.filter(j => S.parts[j]).length === 1) { toast('Deja al menos un armónico sonando.'); return; }
     else S.parts[k] = !S.parts[k];
     S.lastPart = k; save(); refreshParts();
   };
-  $('parts').appendChild(b);
+  row.appendChild(b); row.appendChild(box); $('parts').appendChild(row);
 });
+const fmtDb = d => (Math.abs(d) < 0.05 ? '0.0' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)) + ' dB';
+function paintLev(k) {
+  const d = levDb(k), isDef = Math.abs(d - levDef(k)) < 0.26, r = $('lev' + k);
+  if (document.activeElement !== r || Math.abs(+r.value - d) > 0.26) r.value = d;
+  $('levv' + k).textContent = fmtDb(d) + (isDef ? ' · ' + (k === 1 ? '1' : '1/' + k) : '');
+  $('levv' + k).classList.toggle('def', isDef);
+}
+function applyLevels() {
+  if (ctx && S.wave === 'armonicos') voices.forEach(v => { const fv = midiFreq(v.midi, v.sp); v.oscs.forEach(x => x.g.gain.setTargetAtTime(partLevel(x.k, fv), ctx.currentTime, 0.02)); });
+}
+$('levReset').onclick = () => { S.lev = {}; save(); PARTS.forEach(paintLev); applyLevels(); toast('Volúmenes de la onda cuadrada: cada armónico a 1/n.'); };
 function setParts(list) { PARTS.forEach(k => { S.parts[k] = list.indexOf(k) >= 0; }); save(); refreshParts(); }
 $('parts5').onclick = () => setParts([1, 2, 3, 5, 7]);
 $('partsAll').onclick = () => setParts(PARTS);
 function paintSolo() {
   $('partsMany').hidden = S.solo;
   $('partsNote').textContent = S.solo
-    ? 'Suena un solo armónico, como tono puro y a su nivel natural (1/n): al pulsar otro, se apaga el anterior.'
-    : 'Cada armónico es un tono puro, a su nivel natural (1/n). Deja encendidos solo los que quieras oír batir contra la cuerda o el tubo.';
+    ? 'Suena un solo armónico, como tono puro: al pulsar otro, se apaga el anterior. La barra de cada uno ajusta su volumen; de entrada traen el de la onda cuadrada, 1/n.'
+    : 'Cada armónico es un tono puro. Deja encendidos solo los que quieras oír batir contra la cuerda o el tubo. La barra de cada uno ajusta su volumen; de entrada traen el de la onda cuadrada, 1/n.';
 }
 seg('segSolo', () => (S.solo ? 1 : 0), v => {
   S.solo = v === '1';
   if (S.solo) { const on = PARTS.filter(j => S.parts[j]), keep = S.parts[S.lastPart] ? S.lastPart : (on[0] || 1); PARTS.forEach(j => { S.parts[j] = j === keep; }); }
-  paintSolo(); refreshParts();
+  save(); paintSolo(); refreshParts();
 });
 function refreshParts() {
   const f = midiFreq(midiOf(S.base.sp, S.base.oct), S.base.sp);
   document.querySelectorAll('#parts button').forEach(b => {
     const k = +b.dataset.k, on = !!S.parts[k];
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    b.querySelector('small').textContent = `${k}.º · ${(k * f).toFixed(1)} Hz · ${k === 1 ? '1' : '1/' + k}`;
+    b.querySelector('small').textContent = `${k}.º · ${(k * f).toFixed(1)} Hz`;
   });
-  if (ctx && S.wave === 'armonicos') voices.forEach(v => { const fv = midiFreq(v.midi, v.sp); v.oscs.forEach(x => x.g.gain.setTargetAtTime(partLevel(x.k, fv), ctx.currentTime, 0.02)); });
+  PARTS.forEach(paintLev); applyLevels();
 }
 
 /* ───────── batimentos de los intervalos ───────── */
